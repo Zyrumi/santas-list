@@ -1,5 +1,5 @@
--- Naughty List: player tooltips
--- One line under a marked player's tooltip: "Naughty List: Rude, Looter".
+-- Santa's List: player tooltips
+-- One line under a marked player's tooltip: "Santa's List: Rude, Looter".
 
 local _, NL = ...
 

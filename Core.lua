@@ -1,8 +1,8 @@
--- Naughty List: core
+-- Santa's List: core
 -- Your own marks on other players. Nothing is ever sent to anyone: the list
--- lives in NaughtyListDB on your PC and is the same on all your characters.
+-- lives in SantasListDB on your PC and is the same on all your characters.
 --
--- NaughtyListDB.players["first surname"] = {
+-- SantasListDB.players["first surname"] = {
 --     name = "First Surname",        -- as the game showed it, realm left off
 --     marks = { ninja = true, ... }, -- keys from NL.MARKS
 --     changed = time(),
@@ -10,8 +10,8 @@
 
 local ADDON_NAME, NL = ...
 
-NL.TITLE = "Naughty List"
-local PREFIX = "|cffff8040Naughty List:|r "
+NL.TITLE = "Santa's List"
+local PREFIX = "|cffff8040Santa's List:|r "
 
 -- Order here is the order in menus and tooltips.
 -- good = true marks are shown in blue, the rest in red. The words carry the
@@ -108,13 +108,13 @@ end
 -------------------------------------------------------------------------------
 
 local function DB()
-    if type(NaughtyListDB) ~= "table" then
-        NaughtyListDB = {}
+    if type(SantasListDB) ~= "table" then
+        SantasListDB = {}
     end
-    if type(NaughtyListDB.players) ~= "table" then
-        NaughtyListDB.players = {}
+    if type(SantasListDB.players) ~= "table" then
+        SantasListDB.players = {}
     end
-    return NaughtyListDB
+    return SantasListDB
 end
 
 function NL.Entry(name)
@@ -245,7 +245,7 @@ function NL.Alert(name, what)
     local text = ("%s %s (%s)"):format(NL.Plain(name), what, marks)
     NL.Print(text)
     if RaidNotice_AddMessage and RaidWarningFrame then
-        pcall(RaidNotice_AddMessage, RaidWarningFrame, "Naughty List: " .. text,
+        pcall(RaidNotice_AddMessage, RaidWarningFrame, "Santa's List: " .. text,
             ChatTypeInfo and ChatTypeInfo.RAID_WARNING or { r = 1, g = 0.3, b = 0.2 })
     end
     if PlaySound and SOUNDKIT and SOUNDKIT.RAID_WARNING then
@@ -254,7 +254,7 @@ function NL.Alert(name, what)
 end
 
 -------------------------------------------------------------------------------
--- /naughty
+-- /santa (also /naughty)
 -------------------------------------------------------------------------------
 
 local function List()
@@ -275,8 +275,9 @@ local function List()
     end
 end
 
-SLASH_NAUGHTYLIST1 = "/naughty"
-SlashCmdList.NAUGHTYLIST = function(msg)
+SLASH_SANTASLIST1 = "/santa"
+SLASH_SANTASLIST2 = "/naughty"
+SlashCmdList.SANTASLIST = function(msg)
     msg = (msg or ""):gsub("^%s+", ""):gsub("%s+$", "")
     local cmd, rest = msg:match("^(%S+)%s*(.*)$")
     cmd = cmd and cmd:lower() or ""
@@ -289,14 +290,14 @@ SlashCmdList.NAUGHTYLIST = function(msg)
             NL.Print(rest .. " is not on your list.")
         end
     elseif cmd == "help" then
-        NL.Print("Right-click a player and pick Naughty List to mark them.")
-        NL.Print("/naughty: everyone you marked. /naughty First Surname: one player. /naughty remove First Surname: forget them.")
+        NL.Print("Right-click a player and pick Santa's List to mark them.")
+        NL.Print("/santa: everyone you marked. /santa First Surname: one player. /santa remove First Surname: forget them.")
     else
         local text = NL.MarkText(msg)
         if text then
             NL.Print(NL.Entry(msg).name .. ": " .. text)
         else
-            NL.Print(msg .. " is not on your list. /naughty help shows the commands.")
+            NL.Print(msg .. " is not on your list. /santa help shows the commands.")
         end
     end
 end

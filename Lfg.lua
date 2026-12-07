@@ -1,4 +1,4 @@
--- Naughty List: Looking For Group
+-- Santa's List: Looking For Group
 --   * Listing rows: marks of anyone in that group after the level, e.g.
 --     "Looter, Nice".
 --   * Hovering a listing: a small box to the RIGHT of the game's group box
@@ -95,7 +95,7 @@ local function UpdateRow(row)
         return
     end
     local list = Marked(row.resultID)
-    local tag = row.NaughtyListTag
+    local tag = row.SantasListTag
     if #list == 0 then
         if tag then
             tag:Hide()
@@ -105,7 +105,7 @@ local function UpdateRow(row)
     if not tag then
         tag = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         tag:SetJustifyH("LEFT")
-        row.NaughtyListTag = tag
+        row.SantasListTag = tag
     end
     tag:SetText(RowText(list))
     tag:ClearAllPoints()
@@ -133,7 +133,7 @@ local function Box()
     if box then
         return box
     end
-    box = CreateFrame("Frame", "NaughtyListLfgBox", UIParent, "TooltipBackdropTemplate")
+    box = CreateFrame("Frame", "SantasListLfgBox", UIParent, "TooltipBackdropTemplate")
     box:SetFrameStrata("TOOLTIP")
     box:SetClampedToScreen(true)
     box.title = box:CreateFontString(nil, "OVERLAY", "GameFontNormal")

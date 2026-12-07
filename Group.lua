@@ -1,4 +1,4 @@
--- Naughty List: group warnings
+-- Santa's List: group warnings
 -- Warns (red text mid-screen, raid warning sound, chat line) when a player
 -- with a bad mark (rude, bigot, ninja looter or puller):
 --   * invites you to a group,

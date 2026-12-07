@@ -1,5 +1,5 @@
--- Naughty List: right-click menus
--- Adds a "Naughty List" submenu with a tick box per mark to the game's
+-- Santa's List: right-click menus
+-- Adds a "Santa's List" submenu with a tick box per mark to the game's
 -- player menus: portraits, party and raid frames, names in chat, the friends
 -- and guild lists. The game's menu system lets addons add entries without
 -- touching Blizzard's own buttons.
