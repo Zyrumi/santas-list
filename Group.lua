@@ -9,10 +9,10 @@
 
 local _, NL = ...
 
-local function WarnIfBad(name, what)
-    if NL.IsBad(name) then
-        NL.Alert(name, what)
-    end
+-- kind: the setting for this kind of warning (see NL.DEFAULTS). NL.Alert
+-- checks the marks and settings.
+local function WarnIfBad(name, what, kind)
+    NL.Alert(name, what, kind)
 end
 
 -------------------------------------------------------------------------------
@@ -34,12 +34,12 @@ local function HookInvites()
     if C_PartyInfo then
         if C_PartyInfo.InviteUnit then
             hooksecurefunc(C_PartyInfo, "InviteUnit", function(name)
-                WarnIfBad(name, "was just invited by you")
+                WarnIfBad(name, "was just invited by you", "warnInvite")
             end)
         end
         if C_PartyInfo.RequestInviteFromUnit then
             hooksecurefunc(C_PartyInfo, "RequestInviteFromUnit", function(name)
-                WarnIfBad(name, "leads the group you asked to join")
+                WarnIfBad(name, "leads the group you asked to join", "warnInvite")
             end)
         end
     end
@@ -47,7 +47,7 @@ local function HookInvites()
     -- the hook above already covers it.
     if type(InviteUnit) == "function" and not (C_PartyInfo and InviteUnit == C_PartyInfo.InviteUnit) then
         hooksecurefunc("InviteUnit", function(name)
-            WarnIfBad(name, "was just invited by you")
+            WarnIfBad(name, "was just invited by you", "warnInvite")
         end)
     end
 end
@@ -102,7 +102,7 @@ local function CheckGroup()
         if key and key ~= me and not known[key] then
             known[key] = true
             if not quietNext then
-                WarnIfBad(name, "is in your group")
+                WarnIfBad(name, "is in your group", "warnJoin")
             end
         end
     end
@@ -112,7 +112,7 @@ NL.CheckGroup = CheckGroup
 
 events:SetScript("OnEvent", function(_, event, arg1, arg2)
     if event == "PARTY_INVITE_REQUEST" then
-        WarnIfBad(arg1, "invited you to a group")
+        WarnIfBad(arg1, "invited you to a group", "warnInvite")
     elseif event == "PLAYER_ENTERING_WORLD" then
         -- arg1 = first login, arg2 = /reload: read the group quietly.
         if arg1 or arg2 then

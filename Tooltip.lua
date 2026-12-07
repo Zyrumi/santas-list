@@ -4,7 +4,7 @@
 local _, NL = ...
 
 local function AddLine(tooltip)
-    if not tooltip or not tooltip.GetUnit then
+    if not NL.Get("tooltip") or not tooltip or not tooltip.GetUnit then
         return
     end
     local _, unit = tooltip:GetUnit()
@@ -30,6 +30,9 @@ end
 -- mixins works because the list's entries are made from them later, when
 -- the list is first shown.
 local function AddAllyLine(entry, tooltip)
+    if not NL.Get("tooltip") then
+        return
+    end
     local data = entry and entry.elementData
     local name = data and data.characterData and data.characterData.fullName
     local text = name and NL.MarkText(name)

@@ -11,3 +11,6 @@ Menus.lua
 Tooltip.lua
 Group.lua
 Lfg.lua
+Options.lua
+Minimap.lua
+List.lua

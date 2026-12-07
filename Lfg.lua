@@ -94,7 +94,7 @@ local function UpdateRow(row)
     if not row or not row.resultID then
         return
     end
-    local list = Marked(row.resultID)
+    local list = NL.Get("lfgMarks") and Marked(row.resultID) or {}
     local tag = row.SantasListTag
     if #list == 0 then
         if tag then
@@ -156,7 +156,7 @@ local function Line(i)
 end
 
 local function ShowBox(tooltip, resultID)
-    local list = Marked(resultID)
+    local list = NL.Get("lfgMarks") and Marked(resultID) or {}
     if #list == 0 then
         if box then
             box:Hide()
@@ -222,8 +222,8 @@ function NL.WarnListing(leader)
     end
     local leaderKey = NL.Key(leader)
     for _, name in ipairs(NL.ListingNames(id)) do
-        if NL.IsBad(name) and NL.Key(name) ~= leaderKey then
-            NL.Alert(name, "is in " .. NL.Plain(leader) .. "'s group")
+        if NL.Key(name) ~= leaderKey then
+            NL.Alert(name, "is in " .. NL.Plain(leader) .. "'s group", "warnLfg")
         end
     end
 end
@@ -277,12 +277,14 @@ events:SetScript("OnEvent", function(_, _, name)
 end)
 Hook()
 
--- Marks changed: refresh rows that are on screen.
-NL.OnChange(function()
+-- Marks or settings changed: refresh rows that are on screen.
+local function RefreshRows()
     local scroll = LFGBrowseFrame and LFGBrowseFrame.ScrollBox
     if scroll and scroll.ForEachFrame and LFGBrowseFrame:IsVisible() then
         scroll:ForEachFrame(function(row)
             pcall(UpdateRow, row)
         end)
     end
-end)
+end
+NL.OnChange(RefreshRows)
+NL.OnSetting(RefreshRows)

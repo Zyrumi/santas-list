@@ -116,6 +116,68 @@ local function DB()
     end
     return SantasListDB
 end
+NL.DB = DB
+
+-------------------------------------------------------------------------------
+-- Settings
+-------------------------------------------------------------------------------
+-- SantasListDB.settings, filled with these defaults. warnMarks says which
+-- bad marks warn (a player can be marked Rude without every invite from
+-- them setting off the alarm).
+
+NL.DEFAULTS = {
+    warnInvite = true, -- they invite you, you invite them, you ask to join
+    warnJoin = true,   -- they join your group
+    warnLfg = true,    -- they are in a Looking For Group listing you whisper
+    center = true,     -- red text in the middle of the screen
+    sound = true,      -- raid warning sound
+    tooltip = true,    -- line on player tooltips
+    lfgMarks = true,   -- marks on Looking For Group rows and the hover box
+    minimap = { hide = false, angle = 200 },
+    warnMarks = { rude = true, bigot = true, ninja = true, puller = true },
+}
+
+local function Fill(t, defaults)
+    for k, v in pairs(defaults) do
+        if type(v) == "table" then
+            if type(t[k]) ~= "table" then
+                t[k] = {}
+            end
+            Fill(t[k], v)
+        elseif t[k] == nil then
+            t[k] = v
+        end
+    end
+end
+
+function NL.Settings()
+    local db = DB()
+    if type(db.settings) ~= "table" then
+        db.settings = {}
+    end
+    Fill(db.settings, NL.DEFAULTS)
+    return db.settings
+end
+
+function NL.Get(key)
+    return NL.Settings()[key]
+end
+
+local settingListeners = {}
+function NL.OnSetting(fn)
+    settingListeners[#settingListeners + 1] = fn
+end
+
+function NL.SettingsChanged()
+    for _, fn in ipairs(settingListeners) do
+        pcall(fn)
+    end
+end
+
+function NL.Set(key, value)
+    NL.Settings()[key] = value
+    NL.SettingsChanged()
+end
 
 function NL.Entry(name)
     local key = NL.Key(name)
@@ -192,6 +254,21 @@ function NL.IsBad(name)
     return false
 end
 
+-- True when they have a bad mark that is set to warn.
+function NL.WarnsAbout(name)
+    local e = NL.Entry(name)
+    if not e then
+        return false
+    end
+    local warnMarks = NL.Settings().warnMarks
+    for key in pairs(e.marks) do
+        if byKey[key] and not byKey[key].good and warnMarks[key] ~= false then
+            return true
+        end
+    end
+    return false
+end
+
 -- "Rude, Looter" with each word colored; bad marks first. onlyBad leaves
 -- the good ones out. Returns nil when there is nothing to show.
 function NL.MarkText(name, onlyBad)
@@ -225,14 +302,16 @@ end
 -------------------------------------------------------------------------------
 -- Red text in the middle of the screen (where raid warnings show), the raid
 -- warning sound and a chat line. The same player and reason only once per
--- 30 seconds, so a burst of events doesn't stack alerts.
+-- 30 seconds, so a burst of events doesn't stack alerts. kind is the
+-- setting that turns this kind of warning on or off (warnInvite, warnJoin,
+-- warnLfg). Only marks set to warn in the settings count.
 
 local lastAlert = {}
 local ALERT_GAP = 30
 
-function NL.Alert(name, what)
+function NL.Alert(name, what, kind)
     local key = NL.Key(name)
-    if not key then
+    if not key or (kind and NL.Get(kind) == false) or not NL.WarnsAbout(name) then
         return
     end
     local id = key .. "|" .. what
@@ -244,11 +323,11 @@ function NL.Alert(name, what)
     local marks = NL.MarkText(name, true) or ""
     local text = ("%s %s (%s)"):format(NL.Plain(name), what, marks)
     NL.Print(text)
-    if RaidNotice_AddMessage and RaidWarningFrame then
+    if NL.Get("center") and RaidNotice_AddMessage and RaidWarningFrame then
         pcall(RaidNotice_AddMessage, RaidWarningFrame, "Santa's List: " .. text,
             ChatTypeInfo and ChatTypeInfo.RAID_WARNING or { r = 1, g = 0.3, b = 0.2 })
     end
-    if PlaySound and SOUNDKIT and SOUNDKIT.RAID_WARNING then
+    if NL.Get("sound") and PlaySound and SOUNDKIT and SOUNDKIT.RAID_WARNING then
         pcall(PlaySound, SOUNDKIT.RAID_WARNING)
     end
 end
@@ -281,8 +360,18 @@ SlashCmdList.SANTASLIST = function(msg)
     msg = (msg or ""):gsub("^%s+", ""):gsub("%s+$", "")
     local cmd, rest = msg:match("^(%S+)%s*(.*)$")
     cmd = cmd and cmd:lower() or ""
-    if cmd == "" or cmd == "list" then
+    if cmd == "" then
+        if NL.Window then
+            NL.Window.Toggle()
+        else
+            List()
+        end
+    elseif cmd == "list" then
         List()
+    elseif cmd == "settings" or cmd == "options" then
+        if NL.OpenOptions then
+            NL.OpenOptions()
+        end
     elseif cmd == "remove" and rest ~= "" then
         if NL.Remove(rest) then
             NL.Print("Removed " .. NL.Plain(rest) .. ".")
@@ -291,7 +380,8 @@ SlashCmdList.SANTASLIST = function(msg)
         end
     elseif cmd == "help" then
         NL.Print("Right-click a player and pick Santa's List to mark them.")
-        NL.Print("/santa: everyone you marked. /santa First Surname: one player. /santa remove First Surname: forget them.")
+        NL.Print("/santa: open the list. /santa list: the list in chat. /santa settings: settings.")
+        NL.Print("/santa First Surname: one player. /santa remove First Surname: forget them.")
     else
         local text = NL.MarkText(msg)
         if text then
