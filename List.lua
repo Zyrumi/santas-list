@@ -2,21 +2,20 @@
 -- Drawn as Santa's ledger: a parchment page with the Nice list and the
 -- Naughty list side by side. Each column shows the players with that kind
 -- of mark and their marks of that kind (icon and word). A player with both
--- kinds is in both columns. Hover a name for all their marks and when they
--- were last changed; click it to change their marks or remove them.
+-- kinds is in both columns. Hover a name for all their marks, where each
+-- was given and your note; click it to change their marks or note, or
+-- remove them.
 
 local _, NL = ...
 
 local Window = {}
 NL.Window = Window
 
+local UI = NL.UI
 local ROW_HEIGHT = 22
-local INK = { 0.20, 0.12, 0.05 }        -- dark brown ink
-local INK_MUTED = { 0.42, 0.31, 0.18 }
+local INK_MUTED = UI.INK_MUTED
 local LINE = { 0.45, 0.32, 0.16, 0.35 } -- ruled line under each row
--- Darker than the chat colors so they read on parchment.
-local NICE_INK = "1c3f8a"
-local NAUGHTY_INK = "8a1c14"
+local NICE_INK, NAUGHTY_INK = UI.NICE_INK, UI.NAUGHTY_INK
 local COLUMNS = {
     { key = "nice", title = "Nice list", good = true, ribbon = { 0.17, 0.33, 0.15 }, icon = "INV_ValentinesCandy",
       empty = "Nobody on the nice list yet." },
@@ -27,17 +26,7 @@ local COLUMNS = {
 local win, summary, search
 local columns = {}
 
-local function Ink(fs, color)
-    color = color or INK
-    fs:SetTextColor(color[1], color[2], color[3])
-    if fs.SetShadowOffset then
-        fs:SetShadowOffset(0, 0)
-    end
-end
-
-local function Icon(name, size)
-    return ("|TInterface\\Icons\\%s:%d:%d:0:0:64:64:5:59:5:59|t"):format(name, size, size)
-end
+local Ink, Icon = UI.Ink, UI.Icon
 
 local function HasKind(e, good)
     for key in pairs(e.marks) do
@@ -90,16 +79,29 @@ local function RowTooltip(row)
     end
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
     GameTooltip:SetText(e.name, 1, 1, 1)
+    local placeless = false
     for _, m in ipairs(NL.MARKS) do
         if e.marks[m.key] then
             local c = m.good and { 0.4, 0.7, 1 } or { 1, 0.31, 0.25 }
-            GameTooltip:AddLine(Icon(m.icon, 16) .. " " .. m.label, c[1], c[2], c[3])
+            local where = NL.WhereText(e.name, m.key)
+            if where then
+                GameTooltip:AddDoubleLine(Icon(m.icon, 16) .. " " .. m.label, where,
+                    c[1], c[2], c[3], 0.7, 0.7, 0.7)
+            else
+                placeless = true
+                GameTooltip:AddLine(Icon(m.icon, 16) .. " " .. m.label, c[1], c[2], c[3])
+            end
         end
     end
-    if type(e.changed) == "number" then
+    local note = NL.Note(e.name)
+    if note then
+        GameTooltip:AddLine("\"" .. note .. "\"", 1, 0.95, 0.8, true)
+    end
+    -- Marks from before places were kept: at least say when.
+    if placeless and type(e.changed) == "number" then
         GameTooltip:AddLine("Last changed " .. date("%Y-%m-%d", e.changed), 0.7, 0.7, 0.7)
     end
-    GameTooltip:AddLine("Click: Change marks", 1, 1, 1)
+    GameTooltip:AddLine("Click: Change marks or note", 1, 1, 1)
     GameTooltip:Show()
 end
 
@@ -122,6 +124,9 @@ local function OpenRowMenu(row)
                 end)
         end
         rootDescription:CreateDivider()
+        rootDescription:CreateButton(NL.Note(name) and "Edit note..." or "Add a note...", function()
+            NL.EditNote(name)
+        end)
         rootDescription:CreateButton("Remove from the list", function()
             NL.Remove(name)
         end)
@@ -291,24 +296,7 @@ local function Create()
     win:Hide()
     win:SetSize(580, 500)
     win:SetFrameStrata("HIGH")
-    win:SetBackdrop({
-        edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
-        tile = true, tileSize = 32, edgeSize = 32,
-        insets = { left = 11, right = 12, top = 12, bottom = 11 },
-    })
-    -- The page: the parchment of quest and book pages, plain parchment
-    -- color if this client doesn't have it.
-    local page = win:CreateTexture(nil, "BACKGROUND")
-    page:SetPoint("TOPLEFT", 11, -12)
-    page:SetPoint("BOTTOMRIGHT", -12, 11)
-    if not (page.SetAtlas and page:SetAtlas("QuestBG-Parchment")) then
-        page:SetColorTexture(0.91, 0.85, 0.70)
-    end
-    win:SetClampedToScreen(true)
-    win:EnableMouse(true)
-    win:SetMovable(true)
-    win:RegisterForDrag("LeftButton")
-    win:SetScript("OnDragStart", win.StartMoving)
+    UI.Page(win)
     win:SetScript("OnDragStop", function(self)
         self:StopMovingOrSizing()
         SavePosition()
@@ -331,7 +319,7 @@ local function Create()
     local title = win:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
     title:SetPoint("LEFT", icon, "RIGHT", 10, 4)
     title:SetText(NL.TITLE)
-    Ink(title, { 0.45, 0.07, 0.04 })
+    Ink(title, UI.INK_TITLE)
     summary = win:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
     summary:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 1, -3)
     Ink(summary, INK_MUTED)
@@ -356,7 +344,7 @@ local function Create()
     end)
     local hint = win:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
     hint:SetPoint("LEFT", search, "RIGHT", 14, 0)
-    hint:SetText("Click a name to change their marks.")
+    hint:SetText("Click a name to change their marks or note.")
     Ink(hint, INK_MUTED)
     local settings = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
     settings:SetSize(100, 24)

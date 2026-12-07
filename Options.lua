@@ -105,7 +105,6 @@ local function Build()
     y = y - 24
     local warnings = {
         { "warnInvite", "Invites me, gets invited by me, or leads a group I ask to join" },
-        { "warnJoin", "Joins my group" },
         { "warnLfg", "Is in a Looking For Group listing I whisper the leader of" },
     }
     for _, w in ipairs(warnings) do
@@ -113,6 +112,16 @@ local function Build()
         Check(panel, w[2], nil, 24, y, get, set)
         y = y - 26
     end
+    local short = {
+        { "warnJoin", "Joins my group", nil },
+        { "warnTrade", "Trades with me", "When they open a trade with you, or you with them." },
+        { "warnWhisper", "Whispers me", "Only their first whisper per session warns." },
+    }
+    for i, w in ipairs(short) do
+        local get, set = Setting(w[1])
+        Check(panel, w[2], w[3], 24 + (i - 1) * 190, y, get, set)
+    end
+    y = y - 26
     y = y - 6
     Heading(panel, "Warning marks", y)
     y = y - 18
@@ -145,12 +154,20 @@ local function Build()
     y = y - 24
     local get, set = Setting("center")
     Check(panel, "Red text in the middle of the screen", nil, 24, y, get, set)
-    y = y - 26
     get, set = Setting("sound")
-    Check(panel, "Raid warning sound", nil, 24, y, get, set)
+    Check(panel, "Raid warning sound", nil, 340, y, get, set)
     y = y - 22
     Note(panel, "A line in chat is always added.", 24, y)
     y = y - 26
+
+    Heading(panel, "Groups", y)
+    y = y - 24
+    get, set = Setting("groupSummary")
+    Check(panel, "Name the marked players in a group I join", "One line in chat with everyone in the group who is on your list, nice ones too.", 24, y, get, set)
+    y = y - 26
+    get, set = Setting("rateCard")
+    Check(panel, "Ask me to rate my group after a dungeon", "A card with everyone from the group when a group that was in a dungeon ends. It closes by itself if you leave it alone. /santa rate shows it any time.", 24, y, get, set)
+    y = y - 32
 
     Heading(panel, "Show marks", y)
     y = y - 24
@@ -159,10 +176,7 @@ local function Build()
     y = y - 26
     get, set = Setting("lfgMarks")
     Check(panel, "In Looking For Group", "Marks on the listing rows and in a small box beside the group's tooltip.", 24, y, get, set)
-    y = y - 32
-
-    Heading(panel, "Minimap", y)
-    y = y - 24
+    y = y - 26
     Check(panel, "Minimap button", "The button opens the list (left-click) and these settings (right-click). The entry in the minimap's addon menu is always there.", 24, y,
         function()
             return not NL.Settings().minimap.hide

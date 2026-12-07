@@ -1,7 +1,20 @@
 -- Santa's List: player tooltips
--- One line under a marked player's tooltip: "Santa's List: Rude, Looter".
+-- One line under a marked player's tooltip: "Santa's List: Rude, Looter",
+-- and your note under it when there is one.
 
 local _, NL = ...
+
+local function AddMarks(tooltip, name)
+    local text = name and NL.MarkText(name)
+    if not text then
+        return
+    end
+    tooltip:AddLine(NL.TITLE .. ": " .. text)
+    local note = NL.Note(name)
+    if note then
+        tooltip:AddLine("\"" .. note .. "\"", 0.85, 0.85, 0.85, true)
+    end
+end
 
 local function AddLine(tooltip)
     if not NL.Get("tooltip") or not tooltip or not tooltip.GetUnit then
@@ -12,10 +25,7 @@ local function AddLine(tooltip)
     if not name then
         return
     end
-    local text = NL.MarkText(name)
-    if text then
-        tooltip:AddLine(NL.TITLE .. ": " .. text)
-    end
+    AddMarks(tooltip, name)
 end
 
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall
@@ -35,9 +45,8 @@ local function AddAllyLine(entry, tooltip)
     end
     local data = entry and entry.elementData
     local name = data and data.characterData and data.characterData.fullName
-    local text = name and NL.MarkText(name)
-    if text and tooltip and tooltip.AddLine then
-        tooltip:AddLine(NL.TITLE .. ": " .. text)
+    if tooltip and tooltip.AddLine then
+        AddMarks(tooltip, name)
     end
 end
 

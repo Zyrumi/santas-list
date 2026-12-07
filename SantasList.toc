@@ -1,16 +1,19 @@
 ## Interface: 16001
 ## Title: Santa's List
-## Notes: Mark players as nice, good, rude, bigot, ninja looter or ninja puller. See your marks on tooltips and in Looking For Group, and get a warning when a marked player invites you, joins your group or is in a group you look at.
+## Notes: Mark players as nice, good, rude, bigot, ninja looter or ninja puller, with a note and where it happened. See your marks on tooltips and in Looking For Group, get a warning when a marked player invites you, joins your group, trades or whispers you, and rate your group after a dungeon.
 ## Author: Zyrumi
 ## Version: 0.1.0
 ## IconTexture: Interface\Icons\INV_Holiday_Christmas_Present_01
 ## SavedVariables: SantasListDB
 
 Core.lua
+UI.lua
 Menus.lua
 Tooltip.lua
 Group.lua
+Contact.lua
 Lfg.lua
 Options.lua
 Minimap.lua
 List.lua
+RateCard.lua

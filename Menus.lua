@@ -1,5 +1,6 @@
 -- Santa's List: right-click menus
--- Adds a "Santa's List" submenu with a tick box per mark to the game's
+-- Adds a "Santa's List" submenu with a tick box per mark (and a note for
+-- players already on the list) to the game's
 -- player menus: portraits, party and raid frames, names in chat, the friends
 -- and guild lists. The game's menu system lets addons add entries without
 -- touching Blizzard's own buttons.
@@ -67,6 +68,13 @@ local function AddEntries(owner, rootDescription, contextData)
                 GameTooltip_AddNormalLine(tooltip, m.tip)
             end)
         end
+    end
+    -- Notes are for players on the list (mark them first).
+    if NL.Entry(name) then
+        sub:CreateDivider()
+        sub:CreateButton(NL.Note(name) and "Edit note..." or "Add a note...", function()
+            NL.EditNote(name)
+        end)
     end
 end
 
