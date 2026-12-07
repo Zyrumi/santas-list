@@ -13,7 +13,7 @@ local ADDON_NAME, NL = ...
 NL.TITLE = "Naughty List"
 local PREFIX = "|cffff8040Naughty List:|r "
 
--- Order here is the order in menus, tooltips and chat tags.
+-- Order here is the order in menus and tooltips.
 -- good = true marks are shown in blue, the rest in red. The words carry the
 -- meaning too, so the colors are never the only hint.
 NL.MARKS = {
@@ -194,7 +194,7 @@ end
 
 -- "Rude, Looter" with each word colored; bad marks first. onlyBad leaves
 -- the good ones out. Returns nil when there is nothing to show.
-function NL.MarkText(name, onlyBad, sep)
+function NL.MarkText(name, onlyBad)
     local e = NL.Entry(name)
     if not e then
         return nil
@@ -217,7 +217,7 @@ function NL.MarkText(name, onlyBad, sep)
     if #bad == 0 then
         return nil
     end
-    return table.concat(bad, sep or ", ")
+    return table.concat(bad, ", ")
 end
 
 -------------------------------------------------------------------------------
