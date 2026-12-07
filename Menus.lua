@@ -24,6 +24,8 @@ local TAGS = {
     "MENU_UNIT_COMMUNITIES_MEMBER",
     "MENU_UNIT_COMMUNITIES_GUILD_MEMBER",
     "MENU_UNIT_COMMUNITIES_WOW_MEMBER",
+    "MENU_UNIT_RECENT_ALLY",
+    "MENU_UNIT_RECENT_ALLY_OFFLINE",
 }
 
 -- The player the menu is about: the unit's name when the menu is for a
