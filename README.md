@@ -8,7 +8,7 @@ By default, when a player with a bad mark invites you, gets invited by you, join
 
 Nothing is ever shared. The list is saved on your PC only (in `WTF\Account\<account>\SavedVariables\SantasList.lua`) and is the same on all your characters. Copy that file to take the list to another PC.
 
-Click the minimap button or type `/santa` to open the list. It has three tabs, Everyone, Nice list and Naughty list, a search box, and a row per player with their marks and the day you last changed them. Click a player to change their marks or remove them.
+Click the minimap button or type `/santa` to open the list. It's drawn as Santa's ledger: a parchment page with the Nice list and the Naughty list side by side, each player with their marks as icons and words, and a search box. Hover a player to see all their marks and when you last changed them, and click to change their marks or remove them.
 
 Right-click the minimap button, or type `/santa settings`, for the settings. There you choose which events warn you, whether the warning shows in the middle of the screen and plays a sound, which bad marks warn at all (so a player marked Rude can stay on the list without setting off an alarm), whether marks show on tooltips and in Looking For Group, and whether the minimap button shows.
 

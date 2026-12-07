@@ -7,7 +7,7 @@
 
 local _, NL = ...
 
-NL.ICON = "Interface\\Icons\\INV_Misc_Note_01"
+NL.ICON = "Interface\\Icons\\INV_Holiday_Christmas_Present_01"
 
 local GAP = 5 -- how far outside the minimap's edge
 local button

@@ -3,7 +3,7 @@
 ## Notes: Mark players as nice, good, rude, bigot, ninja looter or ninja puller. See your marks on tooltips and in Looking For Group, and get a warning when a marked player invites you, joins your group or is in a group you look at.
 ## Author: Zyrumi
 ## Version: 0.1.0
-## IconTexture: Interface\Icons\INV_Misc_Note_01
+## IconTexture: Interface\Icons\INV_Holiday_Christmas_Present_01
 ## SavedVariables: SantasListDB
 
 Core.lua

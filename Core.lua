@@ -17,15 +17,15 @@ local PREFIX = "|cffff8040Santa's List:|r "
 -- good = true marks are shown in blue, the rest in red. The words carry the
 -- meaning too, so the colors are never the only hint.
 NL.MARKS = {
-    { key = "nice",  label = "Nice",         short = "Nice",  good = true },
-    { key = "good",  label = "Good player",  short = "Good",  good = true },
-    { key = "rude",  label = "Toxic: rude",  short = "Rude" },
-    { key = "bigot", label = "Toxic: bigot", short = "Bigot",
+    { key = "nice",  label = "Nice",         short = "Nice",  good = true, icon = "INV_ValentinesCandy" },
+    { key = "good",  label = "Good player",  short = "Good",  good = true, icon = "Achievement_Reputation_01" },
+    { key = "rude",  label = "Toxic: rude",  short = "Rude", icon = "Ability_Warrior_BattleShout" },
+    { key = "bigot", label = "Toxic: bigot", short = "Bigot", icon = "Spell_Shadow_ShadowWordPain",
       tip = "Racist, homophobic, sexist or other hate." },
     -- Key stays "ninja" so marks saved before the rename keep working.
-    { key = "ninja", label = "Ninja looter", short = "Looter",
+    { key = "ninja", label = "Ninja looter", short = "Looter", icon = "INV_Misc_Coin_01",
       tip = "Rolls Need on loot they can't use, or takes loot that isn't theirs." },
-    { key = "puller", label = "Ninja puller", short = "Puller",
+    { key = "puller", label = "Ninja puller", short = "Puller", icon = "Ability_Warrior_Charge",
       tip = "Pulls before the tank or group is ready, or pulls extra packs, and wipes the group." },
 }
 
