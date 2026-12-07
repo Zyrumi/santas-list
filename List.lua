@@ -66,16 +66,21 @@ function Window.Entries(kind, text)
     return list
 end
 
--- "<icon> Looter, <icon> Puller": one kind of marks, ink colored.
-function Window.MarksOfKind(e, good)
+-- "<icon> Looter  <icon> Puller": one kind of marks, ink colored.
+-- iconsOnly drops the words, for rows where they don't fit.
+function Window.MarksOfKind(e, good, iconsOnly)
     local parts = {}
     local color = good and NICE_INK or NAUGHTY_INK
     for _, m in ipairs(NL.MARKS) do
         if e.marks[m.key] and (m.good == true) == good then
-            parts[#parts + 1] = Icon(m.icon, 14) .. " |cff" .. color .. m.short .. "|r"
+            if iconsOnly then
+                parts[#parts + 1] = Icon(m.icon, 16)
+            else
+                parts[#parts + 1] = Icon(m.icon, 14) .. " |cff" .. color .. m.short .. "|r"
+            end
         end
     end
-    return table.concat(parts, "  ")
+    return table.concat(parts, iconsOnly and " " or "  ")
 end
 
 local function RowTooltip(row)
@@ -169,6 +174,12 @@ local function FillColumn(col, text)
         row.entryName = e.name
         row.name:SetText(e.name)
         row.marks:SetText(Window.MarksOfKind(e, col.def.good))
+        -- The name comes first: if name and words don't both fit, show
+        -- the marks as icons only (the words are in the row's tooltip).
+        local need = (row.name:GetStringWidth() or 0) + (row.marks:GetStringWidth() or 0) + 16
+        if need > col.width then
+            row.marks:SetText(Window.MarksOfKind(e, col.def.good, true))
+        end
         row:Show()
     end
     for i = #list + 1, #col.rows do
@@ -245,7 +256,8 @@ local function ScrollArea(parent)
 end
 
 local function Column(def, left, right)
-    local col = { def = def, rows = {} }
+    -- Row width: the column less the scroll bar's gutter.
+    local col = { def = def, rows = {}, width = right - left - 22 }
     -- Ribbon: a colored band with the list's name, its icon and a count.
     local ribbon = CreateFrame("Frame", nil, win)
     ribbon:SetPoint("TOPLEFT", win, "TOPLEFT", left, -78)
