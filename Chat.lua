@@ -1,6 +1,6 @@
 -- Naughty List: names in chat
 -- A marked player's name in chat gets their marks after it:
--- [Bob Smith (Ninja)]. Works for every chat type the game shows a sender
+-- [Bob Smith (Looter)]. Works for every chat type the game shows a sender
 -- name for (General, Trade, say, yell, whispers, group, guild).
 --
 -- Uses the game's own sender name filter, which exists for exactly this:

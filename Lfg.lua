@@ -1,6 +1,6 @@
 -- Naughty List: Looking For Group
 --   * Listing rows: marks of anyone in that group after the level, e.g.
---     "Ninja, Nice".
+--     "Looter, Nice".
 --   * Hovering a listing: a small box to the RIGHT of the game's group box
 --     lists each marked player. (Right, so it never covers other addons'
 --     boxes that sit under the game's box.)

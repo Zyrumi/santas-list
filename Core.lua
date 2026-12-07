@@ -22,7 +22,11 @@ NL.MARKS = {
     { key = "rude",  label = "Toxic: rude",  short = "Rude" },
     { key = "bigot", label = "Toxic: bigot", short = "Bigot",
       tip = "Racist, homophobic, sexist or other hate." },
-    { key = "ninja", label = "Ninja",        short = "Ninja" },
+    -- Key stays "ninja" so marks saved before the rename keep working.
+    { key = "ninja", label = "Ninja looter", short = "Looter",
+      tip = "Rolls Need on loot they can't use, or takes loot that isn't theirs." },
+    { key = "puller", label = "Ninja puller", short = "Puller",
+      tip = "Pulls before the tank or group is ready, or pulls extra packs, and wipes the group." },
 }
 
 NL.GOOD_COLOR = "66b3ff"
@@ -188,7 +192,7 @@ function NL.IsBad(name)
     return false
 end
 
--- "Ninja, Rude" with each word colored; bad marks first. onlyBad leaves
+-- "Rude, Looter" with each word colored; bad marks first. onlyBad leaves
 -- the good ones out. Returns nil when there is nothing to show.
 function NL.MarkText(name, onlyBad, sep)
     local e = NL.Entry(name)
