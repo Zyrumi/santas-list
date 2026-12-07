@@ -1,0 +1,14 @@
+## Interface: 16001
+## Title: Naughty List
+## Notes: Mark players as nice, good, rude, bigot or ninja. See your marks on tooltips, in chat and in Looking For Group, and get a warning when a marked player invites you, joins your group or is in a group you look at.
+## Author: Zyrumi
+## Version: 0.1.0
+## IconTexture: Interface\Icons\INV_Misc_Note_01
+## SavedVariables: NaughtyListDB
+
+Core.lua
+Menus.lua
+Tooltip.lua
+Chat.lua
+Group.lua
+Lfg.lua
