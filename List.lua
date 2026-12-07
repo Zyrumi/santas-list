@@ -141,18 +141,18 @@ local function Row(col, i)
     line:SetHeight(1)
     line:SetPoint("BOTTOMLEFT", 2, 0)
     line:SetPoint("BOTTOMRIGHT", -2, 0)
-    row.name = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    row.name:SetPoint("LEFT", 4, 0)
-    row.name:SetWidth(108)
-    row.name:SetJustifyH("LEFT")
-    row.name:SetWordWrap(false)
-    Ink(row.name)
+    -- Marks take the width they need on the right; the name gets the rest.
     row.marks = row:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-    row.marks:SetPoint("LEFT", 114, 0)
     row.marks:SetPoint("RIGHT", -4, 0)
     row.marks:SetJustifyH("RIGHT")
     row.marks:SetWordWrap(false)
     Ink(row.marks)
+    row.name = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    row.name:SetPoint("LEFT", 4, 0)
+    row.name:SetPoint("RIGHT", row.marks, "LEFT", -8, 0)
+    row.name:SetJustifyH("LEFT")
+    row.name:SetWordWrap(false)
+    Ink(row.name)
     row:SetScript("OnClick", OpenRowMenu)
     row:SetScript("OnEnter", RowTooltip)
     row:SetScript("OnLeave", function()
@@ -218,6 +218,10 @@ local function ScrollArea(parent)
         end
     end
     local hasBar = scroll ~= nil
+    -- Only show the scroll bar when the list is longer than the page.
+    if hasBar and scroll.ScrollBar and scroll.ScrollBar.SetHideIfUnscrollable then
+        pcall(scroll.ScrollBar.SetHideIfUnscrollable, scroll.ScrollBar, true)
+    end
     if not scroll then
         scroll = CreateFrame("ScrollFrame", nil, parent)
         scroll:EnableMouseWheel(true)
