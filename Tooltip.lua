@@ -24,3 +24,43 @@ if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall
         pcall(AddLine, tooltip)
     end)
 end
+
+-- The Recent Allies list in the Social window builds its own tooltip from
+-- the list entry, not from a unit, so add the line there too. Hooking the
+-- mixins works because the list's entries are made from them later, when
+-- the list is first shown.
+local function AddAllyLine(entry, tooltip)
+    local data = entry and entry.elementData
+    local name = data and data.characterData and data.characterData.fullName
+    local text = name and NL.MarkText(name)
+    if text and tooltip and tooltip.AddLine then
+        tooltip:AddLine(NL.TITLE .. ": " .. text)
+    end
+end
+
+local ALLY_HOOKS = {
+    { "RecentAlliesSocialCardMixin", "BuildTooltip" },
+    { "RecentAlliesEntryMixin", "BuildRecentAllyTooltip" },
+}
+local allyHooked = {}
+
+local function HookAllies()
+    for i, h in ipairs(ALLY_HOOKS) do
+        local mixin = _G[h[1]]
+        if not allyHooked[i] and type(mixin) == "table" and type(mixin[h[2]]) == "function" then
+            allyHooked[i] = true
+            hooksecurefunc(mixin, h[2], function(entry, tooltip)
+                pcall(AddAllyLine, entry, tooltip)
+            end)
+        end
+    end
+end
+
+HookAllies()
+local allyEvents = CreateFrame("Frame")
+allyEvents:RegisterEvent("ADDON_LOADED")
+allyEvents:SetScript("OnEvent", function(_, _, name)
+    if name == "Blizzard_RecentAllies" then
+        HookAllies()
+    end
+end)
